@@ -178,11 +178,14 @@ export default function ProfessorDiscovery({ userId, navigate }) {
           "No researchers were found. Try a different research topic."
         );
       }
-    } catch (searchError) {
-      setError(
-        `${searchError.message} Check that your FastAPI backend is running on port 8000.`
-      );
-    } finally {
+    }  catch (searchError) {
+  console.error("Researcher search failed:", searchError);
+
+  setError(
+    `Could not connect to Researchoir backend: ${searchError.message}. Please try again.`
+  );
+}
+     finally {
       setLoading(false);
     }
   }
