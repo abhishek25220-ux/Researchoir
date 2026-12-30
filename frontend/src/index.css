@@ -1290,3 +1290,618 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================
+   RESEARCHOIR — NEW BRAND IDENTITY
+   Cream • Royal Blue • Golden Yellow • Orange
+========================================== */
+
+:root {
+  --rc-blue: #203fba;
+  --rc-blue-dark: #172e91;
+  --rc-blue-light: #e8edff;
+  --rc-cream: #f9f5ec;
+  --rc-cream-dark: #f0eadd;
+  --rc-yellow: #f5c96b;
+  --rc-orange: #e66b3d;
+  --rc-navy: #17233b;
+  --rc-muted: #697386;
+  --rc-border: #e6dfd2;
+  --rc-white: #ffffff;
+}
+
+html {
+  background: var(--rc-cream);
+}
+
+body,
+#root,
+.app-layout {
+  color: var(--rc-navy);
+  background: var(--rc-cream);
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  color: var(--rc-navy);
+  background: var(--rc-cream);
+  border-right: 1px solid var(--rc-border);
+}
+
+.sidebar-brand {
+  border-bottom-color: var(--rc-border);
+}
+
+.brand-mark {
+  color: var(--rc-blue);
+  background: var(--rc-yellow);
+  border-color: var(--rc-yellow);
+}
+
+.brand-name {
+  color: var(--rc-navy);
+}
+
+.brand-name > span {
+  color: var(--rc-blue);
+}
+
+.brand-name small {
+  color: var(--rc-muted);
+}
+
+.sidebar-profile {
+  background: var(--rc-white);
+  border-color: var(--rc-border);
+}
+
+.profile-info strong {
+  color: var(--rc-navy);
+}
+
+.profile-info span {
+  color: var(--rc-muted);
+}
+
+.sidebar-profile > svg {
+  color: var(--rc-muted);
+}
+
+.nav-group-label {
+  color: #8b806e;
+}
+
+.sidebar-link {
+  color: #596477;
+}
+
+.sidebar-link:hover {
+  color: var(--rc-blue);
+  background: var(--rc-blue-light);
+}
+
+.sidebar-link.active {
+  color: var(--rc-blue);
+  background: #e8edff;
+  border-color: #cbd5ff;
+}
+
+.sidebar-link.active svg,
+.active-indicator {
+  color: var(--rc-blue);
+  background: var(--rc-blue);
+}
+
+.sidebar-help {
+  background: var(--rc-yellow);
+  border-color: #e8b94e;
+}
+
+.help-icon {
+  color: var(--rc-blue);
+  background: #fbe0a0;
+}
+
+.sidebar-help strong {
+  color: var(--rc-navy);
+}
+
+.sidebar-help p {
+  color: #63563e;
+}
+
+.sidebar-help button {
+  color: var(--rc-blue);
+}
+
+.sidebar-copyright {
+  color: #938875;
+}
+
+/* MAIN AREA AND TOPBAR */
+
+.main-layout {
+  background: var(--rc-cream);
+}
+
+.topbar {
+  background: #f9f5ecef;
+  border-bottom-color: var(--rc-border);
+}
+
+.breadcrumb {
+  color: #928674;
+}
+
+.topbar h2 {
+  color: var(--rc-navy);
+}
+
+.global-search {
+  background: var(--rc-white);
+  border-color: var(--rc-border);
+  color: var(--rc-muted);
+}
+
+.global-search input {
+  color: var(--rc-navy);
+}
+
+.global-search input::placeholder,
+.global-search > span {
+  color: #9a9285;
+}
+
+.notification-button,
+.mobile-menu-button {
+  color: var(--rc-blue);
+}
+
+/* WELCOME / HERO */
+
+.welcome-banner {
+  border: none;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 85% 45%, #f5c96b55, transparent 30%),
+    linear-gradient(115deg, #203fba 0%, #294bc5 65%, #172e91 100%);
+  box-shadow: 0 14px 35px #203fba1c;
+}
+
+.welcome-tag {
+  color: var(--rc-yellow);
+}
+
+.welcome-content h1 {
+  color: var(--rc-white);
+}
+
+.welcome-content h1 span {
+  background: none;
+  color: var(--rc-yellow);
+}
+
+.welcome-content > p {
+  color: #e1e7ff;
+}
+
+.welcome-button {
+  color: var(--rc-navy);
+  background: var(--rc-yellow);
+  border-color: var(--rc-yellow);
+}
+
+.welcome-button:hover {
+  color: var(--rc-white);
+  background: var(--rc-orange);
+  border-color: var(--rc-orange);
+}
+
+/* HERO DECORATION */
+
+.welcome-orbit {
+  border-color: #ffffff45;
+}
+
+.welcome-center {
+  color: var(--rc-blue);
+  background: var(--rc-yellow);
+  box-shadow: 0 0 50px #f5c96b66;
+}
+
+.floating-icon {
+  color: var(--rc-blue);
+  background: var(--rc-cream);
+  border-color: #ffffff80;
+}
+
+/* STATISTICS */
+
+.stat-card {
+  background: var(--rc-white);
+  border-color: var(--rc-border);
+  box-shadow: 0 5px 18px #17233b08;
+}
+
+.stat-card span,
+.stat-card small {
+  color: var(--rc-muted);
+}
+
+.stat-card h3 {
+  color: var(--rc-navy);
+}
+
+.stat-icon.blue {
+  color: var(--rc-blue);
+  background: #e8edff;
+}
+
+.stat-icon.purple {
+  color: #7654a9;
+  background: #eee6f8;
+}
+
+.stat-icon.green {
+  color: #397d62;
+  background: #e5f2e9;
+}
+
+.stat-icon.orange {
+  color: var(--rc-orange);
+  background: #fff0e7;
+}
+
+/* SECTION HEADINGS */
+
+.section-eyebrow {
+  color: var(--rc-orange);
+}
+
+.section-title-row h2 {
+  color: var(--rc-navy);
+}
+
+.section-title-row p {
+  color: var(--rc-muted);
+}
+
+.module-count {
+  color: var(--rc-blue);
+  background: var(--rc-blue-light);
+  border-color: #d3dcff;
+}
+
+/* MODULE CARDS */
+
+.module-card {
+  color: var(--rc-navy);
+  background: var(--rc-white);
+  border-color: var(--rc-border);
+  box-shadow: 0 5px 18px #17233b08;
+}
+
+.module-card:hover {
+  background: #fffdf8;
+  border-color: var(--rc-blue);
+  box-shadow: 0 10px 24px #203fba15;
+}
+
+.module-number {
+  color: #a59b8c;
+}
+
+.module-tag {
+  color: var(--rc-orange);
+}
+
+.module-card h3 {
+  color: var(--rc-navy);
+}
+
+.module-card > p {
+  color: var(--rc-muted);
+}
+
+.module-bottom {
+  color: var(--rc-blue);
+}
+
+.module-icon.blue { color: var(--rc-blue); background: #e8edff; }
+.module-icon.purple { color: #7654a9; background: #eee6f8; }
+.module-icon.cyan { color: #247c91; background: #e3f3f5; }
+.module-icon.green { color: #397d62; background: #e5f2e9; }
+.module-icon.orange { color: var(--rc-orange); background: #fff0e7; }
+.module-icon.pink { color: #b04f7e; background: #fae8f0; }
+.module-icon.yellow { color: #98701b; background: #fff4d8; }
+.module-icon.violet { color: #6952a5; background: #eee9fa; }
+
+/* RESEARCH DOMAINS */
+
+.domain-card {
+  color: var(--rc-blue);
+  background: var(--rc-white);
+  border-color: var(--rc-border);
+}
+
+.domain-card:hover {
+  background: #fffdf8;
+  border-color: var(--rc-blue);
+}
+
+.domain-card > span {
+  color: var(--rc-orange);
+}
+
+.domain-card strong {
+  color: var(--rc-navy);
+}
+
+.domain-arrow {
+  color: var(--rc-blue);
+}
+
+.demo-note {
+  color: var(--rc-muted);
+}
+
+/* BOTTOM PANELS */
+
+.activity-panel,
+.quick-panel {
+  background: var(--rc-white);
+  border-color: var(--rc-border);
+}
+
+.panel-heading {
+  color: var(--rc-blue);
+}
+
+.panel-heading h3 {
+  color: var(--rc-navy);
+}
+
+.empty-icon {
+  color: var(--rc-blue);
+  background: var(--rc-blue-light);
+}
+
+.empty-activity strong {
+  color: var(--rc-navy);
+}
+
+.empty-activity p {
+  color: var(--rc-muted);
+}
+
+.quick-panel > button {
+  border-top-color: var(--rc-border);
+  color: var(--rc-blue);
+}
+
+.quick-panel > button span {
+  color: var(--rc-navy);
+}
+
+.quick-panel > button:hover span {
+  color: var(--rc-orange);
+}
+
+/* FEATURE WORKSPACE */
+
+.workspace-breadcrumb {
+  color: var(--rc-muted);
+}
+
+.workspace-breadcrumb button {
+  color: var(--rc-blue);
+}
+
+.feature-hero {
+  border: none;
+  background:
+    radial-gradient(circle at 85% 20%, #f5c96b45, transparent 35%),
+    var(--rc-blue);
+}
+
+.feature-hero-icon {
+  color: var(--rc-blue);
+  background: var(--rc-yellow);
+}
+
+.feature-hero h1 {
+  color: var(--rc-white);
+}
+
+.feature-hero > p {
+  color: #e1e7ff;
+}
+
+.coming-soon {
+  color: var(--rc-navy);
+  background: var(--rc-yellow);
+  border-color: var(--rc-yellow);
+}
+
+.capability-card {
+  background: var(--rc-white);
+  border-color: var(--rc-border);
+}
+
+.capability-number {
+  color: var(--rc-blue);
+}
+
+.capability-card strong {
+  color: var(--rc-navy);
+}
+
+.capability-card p {
+  color: var(--rc-muted);
+}
+
+.capability-card > svg {
+  color: var(--rc-orange);
+}
+
+.feature-next {
+  background: #e8edff;
+  border-color: #cbd5ff;
+  color: var(--rc-blue);
+}
+
+.feature-next strong {
+  color: var(--rc-navy);
+}
+
+.feature-next p {
+  color: var(--rc-muted);
+}
+
+.feature-next button {
+  color: var(--rc-white);
+  background: var(--rc-blue);
+}
+
+.feature-next button:hover {
+  background: var(--rc-orange);
+}
+
+/* FOOTER */
+
+.app-footer {
+  border-top-color: var(--rc-border);
+  color: #8c8375;
+}
+
+/* MOBILE MENU */
+
+.mobile-menu-button {
+  color: var(--rc-blue);
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    box-shadow: 10px 0 35px #17233b1a;
+  }
+
+  .topbar {
+    background: #f9f5ecf5;
+  }
+}
+/* Researchoir dashboard hero illustration */
+.welcome-art {
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-illustration {
+  position: absolute;
+  width: 115%;
+  max-width: 560px;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  right: -5%;
+  bottom: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .welcome-illustration {
+    width: 100%;
+    max-width: 350px;
+    right: 0;
+    opacity: 0.95;
+  }
+}
+/* Research domain illustrations */
+.domain-card-image {
+  display: block;
+  width: 100%;
+  height: 145px;
+  object-fit: contain;
+  object-position: center;
+  margin: 12px auto 4px;
+  transition: transform 0.25s ease;
+}
+
+.domain-card:hover .domain-card-image {
+  transform: translateY(-4px) scale(1.03);
+}
+
+@media (max-width: 768px) {
+  .domain-card-image {
+    height: 120px;
+  }
+}
+.recent-activity-image {
+  display: block;
+  width: 150px;
+  height: 130px;
+  object-fit: contain;
+  margin: 16px auto;
+}
+.recent-activity-image {
+  display: block;
+  width: 240px;
+  height: 200px;
+  object-fit: contain;
+  object-position: center;
+  margin: 18px auto;
+}
+
+@media (max-width: 768px) {
+  .recent-activity-image {
+    width: 190px;
+    height: 160px;
+  }
+}
+/* Research direction illustration */
+.direction-illustration {
+  display: block;
+  width: 220px;
+  height: 190px;
+  object-fit: contain;
+  margin: 20px auto;
+}
+
+@media (max-width: 768px) {
+  .direction-illustration {
+    width: 170px;
+    height: 150px;
+  }
+}
+/* Research campus illustration */
+.campus-illustration {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: 220px;
+  object-fit: contain;
+  margin: 20px auto;
+}
+
+@media (max-width: 768px) {
+  .campus-illustration {
+    max-width: 300px;
+    height: 180px;
+  }
+}
+/* Research resources illustration */
+.resources-illustration {
+  display: block;
+  width: 240px;
+  height: 200px;
+  object-fit: contain;
+  margin: 20px auto;
+}
+
+@media (max-width: 768px) {
+  .resources-illustration {
+    width: 180px;
+    height: 160px;
+  }
+}

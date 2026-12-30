@@ -127,6 +127,11 @@ export default function Home({ navigate }) {
         </div>
 
         <div className="welcome-art">
+          <img
+  src="/images/hero-research.png"
+  alt="Student exploring academic research"
+  className="welcome-illustration"
+/>
           <div className="welcome-orbit orbit-a" />
           <div className="welcome-orbit orbit-b" />
           <div className="welcome-orbit orbit-c" />
@@ -244,6 +249,17 @@ export default function Home({ navigate }) {
             <h2>Explore research domains</h2>
             <p>Start exploring fields you may want to investigate.</p>
           </div>
+          <img
+  src="/images/bulb.webp"
+  alt="Lightbulb representing research ideas"
+  className="direction-illustration"
+/>
+<img
+  src="/images/plates(1).webp"
+  alt="Academic research resources"
+  className="resources-illustration"
+/>
+
           <button
             className="text-action"
             onClick={() => navigate("discovery")}
@@ -254,10 +270,10 @@ export default function Home({ navigate }) {
 
         <div className="domain-grid">
           {[
-            { name: "Artificial Intelligence", category: "COMPUTING", icon: BrainCircuit },
-            { name: "Sustainable Technology", category: "SUSTAINABILITY", icon: TrendingUp },
-            { name: "Robotics & Automation", category: "ENGINEERING", icon: Network },
-            { name: "Computational Science", category: "INTERDISCIPLINARY", icon: Microscope }
+            { name: "Artificial Intelligence", category: "COMPUTING", icon: BrainCircuit , image: "/images/domain-ai.png" },
+            { name: "Sustainable Technology", category: "SUSTAINABILITY", icon: TrendingUp , image: "/images/domain-sustainability.png" },
+            { name: "Robotics & Automation", category: "ENGINEERING", icon: Network , image: "/images/domain-robotics.png" },
+            { name: "Computational Science", category: "INTERDISCIPLINARY", icon: Microscope , image: "/images/domain-computational.png" }
           ].map((domain) => {
             const Icon = domain.icon;
             return (
@@ -266,7 +282,11 @@ export default function Home({ navigate }) {
                 key={domain.name}
                 onClick={() => navigate("discovery")}
               >
-                <Icon size={23} />
+                <img
+  src={domain.image}
+  alt={domain.name}
+  className="domain-card-image"
+/>
                 <span>{domain.category}</span>
                 <strong>{domain.name}</strong>
                 <ArrowRight size={16} className="domain-arrow" />
@@ -290,15 +310,29 @@ export default function Home({ navigate }) {
             <div>
               <span className="section-eyebrow">YOUR WORKSPACE</span>
               <h3>Recent activity</h3>
+              
             </div>
+            
+            <img
+  src="/images/notebook.webp"
+  alt="Research notebook"
+  className="recent-activity-image"
+/>
+
             <Clock3 size={20} />
           </div>
 
           <div className="empty-activity">
             <div className="empty-icon"><Clock3 size={25} /></div>
+            <img
+  src="/images/campus.webp"
+  alt="University research campus"
+  className="campus-illustration"
+/>
             <strong>Your research journey is waiting.</strong>
             <p>Activities will appear here as you explore topics, papers and professors.</p>
           </div>
+          
         </div>
 
         <div className="quick-panel">
