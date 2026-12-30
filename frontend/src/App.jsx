@@ -6,7 +6,7 @@ import Home from "./pages/Home";
 import FeaturePage from "./pages/FeaturePage";
 import StudentProfile from "./pages/StudentProfile";
 import Login from "./pages/Login";
-import Signup from "./pages/SignUp";
+import Signup from "./pages/Signup.jsx";
 import { supabase } from "./supabase";
 import "./Auth.css";
 
