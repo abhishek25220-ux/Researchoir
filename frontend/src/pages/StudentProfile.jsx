@@ -13,6 +13,7 @@ import {
   FileText,
 } from "lucide-react";
 import { supabase } from "../supabase";
+import { getGuestProfile } from "../data/guestDemoData";
 
 const initialForm = {
   full_name: "",
@@ -59,7 +60,7 @@ function Field({ label, icon: Icon, children }) {
   );
 }
 
-export default function StudentProfile({ userId }) {
+export default function StudentProfile({ userId, isGuest = false }) {
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -67,6 +68,13 @@ export default function StudentProfile({ userId }) {
   const [error, setError] = useState("");
 
   async function loadProfile() {
+    if (isGuest) {
+  setForm(getGuestProfile());
+  setError("");
+  setMessage("");
+  setLoading(false);
+  return;
+}
     if (!userId) return;
 
     setLoading(true);
@@ -99,9 +107,9 @@ export default function StudentProfile({ userId }) {
     setLoading(false);
   }
 
-  useEffect(() => {
-    loadProfile();
-  }, [userId]);
+ useEffect(() => {
+  loadProfile();
+}, [userId, isGuest]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -126,7 +134,11 @@ export default function StudentProfile({ userId }) {
     setSaving(true);
     setError("");
     setMessage("");
-
+  if (isGuest) {
+  setMessage("Guest demo profile is view-only. Create an account to save your own profile.");
+  setSaving(false);
+  return;
+}
     const profileData = {
       id: userId,
       full_name: form.full_name.trim(),

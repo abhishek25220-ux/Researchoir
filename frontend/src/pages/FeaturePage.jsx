@@ -27,6 +27,13 @@ import {
 import { supabase } from "../supabase";
 import ProfessorDiscovery from "./ProfessorDiscovery";
 import SavedResearchers from "./SavedResearchers";
+import {
+  getGuestProfile,
+  getGuestInterests,
+  getGuestPapers,
+  saveGuestInterests,
+  saveGuestPapers,
+} from "../data/guestDemoData";
 /* -------------------------------------------------------
    PAGE INFORMATION
 ------------------------------------------------------- */
@@ -286,7 +293,7 @@ function EmptyState({ icon: Icon = BookMarked, title, description }) {
    Supabase table: research_interests
 ------------------------------------------------------- */
 
-function ResearchInterests({ userId, navigate }) {
+function ResearchInterests({ userId, navigate, isGuest }) {
   const [interests, setInterests] = useState([]);
   const [interestName, setInterestName] = useState("");
   const [proficiency, setProficiency] = useState("Beginner");
@@ -297,6 +304,12 @@ function ResearchInterests({ userId, navigate }) {
   const [success, setSuccess] = useState("");
 
   async function loadInterests() {
+    if (isGuest) {
+  setInterests(getGuestInterests());
+  setError("");
+  setLoading(false);
+  return;
+}
     if (!userId) {
       setError(
         "Your student session could not be identified. Please log in again.",
@@ -324,66 +337,115 @@ function ResearchInterests({ userId, navigate }) {
   }
 
   useEffect(() => {
-    loadInterests();
-  }, [userId]);
-
+  loadInterests();
+}, [userId, isGuest]);
   function resetForm() {
     setInterestName("");
     setProficiency("Beginner");
     setEditingId(null);
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  
+async function handleSubmit(event) {
+  event.preventDefault();
 
-    const cleanedName = interestName.trim();
+  const cleanedName = interestName.trim();
 
-    if (!cleanedName || !userId) {
-      setError("Enter a research interest and make sure you are logged in.");
-      return;
-    }
+  if (!cleanedName) {
+    setError("Please enter a research interest.");
+    return;
+  }
 
-    setSaving(true);
-    setError("");
-    setSuccess("");
+  if (!isGuest && !userId) {
+    setError("Please log in to manage your research interests.");
+    return;
+  }
+
+  setSaving(true);
+  setError("");
+  setSuccess("");
+
+  // Guest mode: save changes only in browser storage
+  if (isGuest) {
+    let updatedInterests;
 
     if (editingId !== null) {
-      const { error: updateError } = await supabase
-        .from("research_interests")
-        .update({
-          interest_name: cleanedName,
-          proficiency_level: proficiency,
-        })
-        .eq("id", editingId)
-        .eq("user_id", userId);
-
-      if (updateError) {
-        setError(updateError.message);
-      } else {
-        setSuccess("Research interest updated successfully.");
-        resetForm();
-        await loadInterests();
-      }
+      updatedInterests = interests.map((item) =>
+        item.id === editingId
+          ? {
+              ...item,
+              interest_name: cleanedName,
+              proficiency_level: proficiency,
+            }
+          : item
+      );
     } else {
-      const { error: insertError } = await supabase
-        .from("research_interests")
-        .insert({
-          user_id: userId,
+      updatedInterests = [
+        ...interests,
+        {
+          id: `guest-interest-${Date.now()}`,
           interest_name: cleanedName,
           proficiency_level: proficiency,
-        });
+        },
+      ];
+    }
 
-      if (insertError) {
-        setError(insertError.message);
-      } else {
-        setSuccess("Research interest added successfully.");
-        resetForm();
-        await loadInterests();
-      }
+    const saved = saveGuestInterests(updatedInterests);
+
+    if (saved) {
+      setInterests(updatedInterests);
+      setSuccess(
+        editingId !== null
+          ? "Research interest updated successfully."
+          : "Research interest added successfully."
+      );
+      resetForm();
+    } else {
+      setError("Could not save your interest. Please try again.");
     }
 
     setSaving(false);
+    return;
   }
+
+  // Registered user mode: keep existing Supabase functionality
+  if (editingId !== null) {
+    const { error: updateError } = await supabase
+      .from("research_interests")
+      .update({
+        interest_name: cleanedName,
+        proficiency_level: proficiency,
+      })
+      .eq("id", editingId)
+      .eq("user_id", userId);
+
+    if (updateError) {
+      setError(updateError.message);
+    } else {
+      setSuccess("Research interest updated successfully.");
+      resetForm();
+      await loadInterests();
+    }
+  } else {
+    const { error: insertError } = await supabase
+      .from("research_interests")
+      .insert({
+        user_id: userId,
+        interest_name: cleanedName,
+        proficiency_level: proficiency,
+      });
+
+    if (insertError) {
+      setError(insertError.message);
+    } else {
+      setSuccess("Research interest added successfully.");
+      resetForm();
+      await loadInterests();
+    }
+  }
+
+  setSaving(false);
+}
 
   function startEditing(interest) {
     setEditingId(interest.id);
@@ -394,31 +456,56 @@ function ResearchInterests({ userId, navigate }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function deleteInterest(id) {
-    if (
-      !window.confirm("Are you sure you want to delete this research interest?")
-    ) {
-      return;
-    }
+  
+async function deleteInterest(id) {
+  if (
+    !window.confirm("Are you sure you want to delete this research interest?")
+  ) {
+    return;
+  }
 
-    setError("");
-    setSuccess("");
+  setError("");
+  setSuccess("");
 
-    const { error: deleteError } = await supabase
-      .from("research_interests")
-      .delete()
-      .eq("id", id)
-      .eq("user_id", userId);
+  // Guest mode: delete only from browser storage
+  if (isGuest) {
+    const updatedInterests = interests.filter(
+      (item) => item.id !== id
+    );
 
-    if (deleteError) {
-      setError(deleteError.message);
-    } else {
-      setInterests((current) => current.filter((item) => item.id !== id));
+    const saved = saveGuestInterests(updatedInterests);
+
+    if (saved) {
+      setInterests(updatedInterests);
       setSuccess("Research interest deleted successfully.");
 
       if (editingId === id) resetForm();
+    } else {
+      setError("Could not delete this interest. Please try again.");
     }
+
+    return;
   }
+
+  // Registered user mode: retain existing Supabase deletion
+  const { error: deleteError } = await supabase
+    .from("research_interests")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId);
+
+  if (deleteError) {
+    setError(deleteError.message);
+  } else {
+    setInterests((current) =>
+      current.filter((item) => item.id !== id)
+    );
+
+    setSuccess("Research interest deleted successfully.");
+
+    if (editingId === id) resetForm();
+  }
+}
 
   return (
     <div>
@@ -626,7 +713,7 @@ function ResearchInterests({ userId, navigate }) {
    Supabase table: research_papers
 ------------------------------------------------------- */
 
-function ResearchExplorer({ userId, navigate }) {
+function ResearchExplorer({ userId, navigate, isGuest }) {
   const [papers, setPapers] = useState([]);
   const [title, setTitle] = useState("");
   const [authors, setAuthors] = useState("");
@@ -641,36 +728,47 @@ function ResearchExplorer({ userId, navigate }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  async function loadPapers() {
-    if (!userId) {
-      setError("Your session could not be identified. Please log in again.");
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
+  
+async function loadPapers() {
+  // Guest mode: load illustrative demo papers
+  if (isGuest) {
     setError("");
-
-    const { data, error: fetchError } = await supabase
-      .from("research_papers")
-      .select(
-        "id, title, authors, abstract, publication_year, research_domain, paper_url, created_at",
-      )
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
-
-    if (fetchError) {
-      setError(fetchError.message);
-    } else {
-      setPapers(data || []);
-    }
-
+    setPapers(getGuestPapers());
     setLoading(false);
+    return;
   }
 
+  // Registered user mode
+  if (!userId) {
+    setError("Your session could not be identified. Please log in again.");
+    setLoading(false);
+    return;
+  }
+
+  setLoading(true);
+  setError("");
+
+  const { data, error: fetchError } = await supabase
+    .from("research_papers")
+    .select(
+      "id, title, authors, abstract, publication_year, research_domain, paper_url, created_at",
+    )
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (fetchError) {
+    setError(fetchError.message);
+  } else {
+    setPapers(data || []);
+  }
+
+  setLoading(false);
+}
+
+
   useEffect(() => {
-    loadPapers();
-  }, [userId]);
+  loadPapers();
+}, [userId, isGuest]);
 
   function resetForm() {
     setTitle("");
@@ -695,89 +793,161 @@ function ResearchExplorer({ userId, navigate }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  
+async function handleSubmit(event) {
+  event.preventDefault();
 
-    if (!userId || !title.trim()) {
-      setError("Please enter a paper title and make sure you are logged in.");
-      return;
-    }
+  if ((!isGuest && !userId) || !title.trim()) {
+    setError("Please enter a paper title and make sure you are logged in.");
+    return;
+  }
 
-    if (
-      year &&
-      (!Number.isInteger(Number(year)) ||
-        Number(year) < 1900 ||
-        Number(year) > new Date().getFullYear() + 1)
-    ) {
-      setError("Please enter a valid publication year.");
-      return;
-    }
+  if (
+    year &&
+    (!Number.isInteger(Number(year)) ||
+      Number(year) < 1900 ||
+      Number(year) > new Date().getFullYear() + 1)
+  ) {
+    setError("Please enter a valid publication year.");
+    return;
+  }
 
-    if (paperUrl && !/^https?:\/\/.+/i.test(paperUrl.trim())) {
-      setError("Please enter a valid URL beginning with http:// or https://.");
-      return;
-    }
+  if (paperUrl && !/^https?:\/\/.+/i.test(paperUrl.trim())) {
+    setError("Please enter a valid URL beginning with http:// or https://.");
+    return;
+  }
 
-    setSaving(true);
-    setError("");
-    setSuccess("");
+  setSaving(true);
+  setError("");
+  setSuccess("");
 
-    const paperData = {
-      title: title.trim(),
-      authors: authors.trim(),
-      abstract: abstract.trim(),
-      publication_year: year ? Number(year) : null,
-      research_domain: domain.trim(),
-      paper_url: paperUrl.trim() || null,
-    };
+  const paperData = {
+    title: title.trim(),
+    authors: authors.trim(),
+    abstract: abstract.trim(),
+    publication_year: year ? Number(year) : null,
+    research_domain: domain.trim(),
+    paper_url: paperUrl.trim() || null,
+  };
 
-    let result;
+  // Guest mode: save only in browser storage
+  if (isGuest) {
+    let updatedPapers;
 
     if (editingId !== null) {
-      result = await supabase
-        .from("research_papers")
-        .update(paperData)
-        .eq("id", editingId)
-        .eq("user_id", userId);
+      updatedPapers = papers.map((paper) =>
+        paper.id === editingId
+          ? { ...paper, ...paperData }
+          : paper
+      );
     } else {
-      result = await supabase
-        .from("research_papers")
-        .insert({ ...paperData, user_id: userId });
+      updatedPapers = [
+        ...papers,
+        {
+          id: `guest-paper-${Date.now()}`,
+          ...paperData,
+        },
+      ];
     }
 
-    if (result.error) {
-      setError(result.error.message);
-    } else {
+    const saved = saveGuestPapers(updatedPapers);
+
+    if (saved) {
+      setPapers(updatedPapers);
       setSuccess(
         editingId !== null
           ? "Research paper updated successfully."
-          : "Research paper saved successfully.",
+          : "Research paper saved successfully."
       );
       resetForm();
-      await loadPapers();
+    } else {
+      setError("Could not save the research paper. Please try again.");
     }
 
     setSaving(false);
+    return;
   }
 
-  async function deletePaper(id) {
-    if (!window.confirm("Are you sure you want to delete this saved paper?"))
-      return;
+  // Registered user mode: preserve Supabase functionality
+  let result;
 
-    const { error: deleteError } = await supabase
+  if (editingId !== null) {
+    result = await supabase
       .from("research_papers")
-      .delete()
-      .eq("id", id)
+      .update(paperData)
+      .eq("id", editingId)
       .eq("user_id", userId);
-
-    if (deleteError) {
-      setError(deleteError.message);
-    } else {
-      setPapers((current) => current.filter((paper) => paper.id !== id));
-      setSuccess("Research paper deleted successfully.");
-      if (editingId === id) resetForm();
-    }
+  } else {
+    result = await supabase
+      .from("research_papers")
+      .insert({ ...paperData, user_id: userId });
   }
+
+  if (result.error) {
+    setError(result.error.message);
+  } else {
+    setSuccess(
+      editingId !== null
+        ? "Research paper updated successfully."
+        : "Research paper saved successfully."
+    );
+    resetForm();
+    await loadPapers();
+  }
+
+  setSaving(false);
+}
+
+
+  
+async function deletePaper(id) {
+  if (!window.confirm("Are you sure you want to delete this saved paper?")) {
+    return;
+  }
+
+  setError("");
+  setSuccess("");
+
+  // Guest mode: delete only from browser storage
+  if (isGuest) {
+    const updatedPapers = papers.filter(
+      (paper) => paper.id !== id
+    );
+
+    const saved = saveGuestPapers(updatedPapers);
+
+    if (saved) {
+      setPapers(updatedPapers);
+      setSuccess("Research paper deleted successfully.");
+
+      if (editingId === id) resetForm();
+    } else {
+      setError("Could not delete the research paper. Please try again.");
+    }
+
+    return;
+  }
+
+  // Registered user mode: retain Supabase deletion
+  const { error: deleteError } = await supabase
+    .from("research_papers")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId);
+
+  if (deleteError) {
+    setError(deleteError.message);
+  } else {
+    setPapers((current) =>
+      current.filter((paper) => paper.id !== id)
+    );
+
+    setSuccess("Research paper deleted successfully.");
+
+    if (editingId === id) resetForm();
+  }
+}
+
 
   const filteredPapers = papers.filter((paper) =>
     `${paper.title || ""} ${paper.authors || ""} ${paper.research_domain || ""} ${paper.abstract || ""}`
@@ -1265,7 +1435,7 @@ const discoveryTopics = [
   },
 ];
 
-function ResearchDiscovery({ userId, navigate }) {
+function ResearchDiscovery({ userId, navigate, isGuest }) {
   const [profile, setProfile] = useState(null);
   const [interests, setInterests] = useState([]);
   const [papers, setPapers] = useState([]);
@@ -1274,11 +1444,20 @@ function ResearchDiscovery({ userId, navigate }) {
   const [search, setSearch] = useState("");
 
   async function loadData() {
-    if (!userId) {
-      setError("Please log in again to access your research information.");
-      setLoading(false);
-      return;
-    }
+  if (isGuest) {
+    setError("");
+    setProfile(getGuestProfile());
+    setInterests(getGuestInterests());
+    setPapers(getGuestPapers());
+    setLoading(false);
+    return;
+  }
+
+  if (!userId) {
+    setError("Please log in again to access your research information.");
+    setLoading(false);
+    return;
+  }
 
     setLoading(true);
     setError("");
@@ -1319,8 +1498,8 @@ function ResearchDiscovery({ userId, navigate }) {
   }
 
   useEffect(() => {
-    loadData();
-  }, [userId]);
+  loadData();
+}, [userId, isGuest]);
 
   const studentText = useMemo(
     () =>
@@ -1744,7 +1923,7 @@ const interdisciplinaryTopics = [
   },
 ];
 
-function InterdisciplinaryResearch({ userId, navigate }) {
+function InterdisciplinaryResearch({ userId, navigate, isGuest }) {
   const [profile, setProfile] = useState(null);
   const [interests, setInterests] = useState([]);
   const [papers, setPapers] = useState([]);
@@ -1754,11 +1933,20 @@ function InterdisciplinaryResearch({ userId, navigate }) {
   const [selected, setSelected] = useState(null);
 
   async function loadData() {
-    if (!userId) {
-      setError("Please log in again to access your research information.");
-      setLoading(false);
-      return;
-    }
+  if (isGuest) {
+    setError("");
+    setProfile(getGuestProfile());
+    setInterests(getGuestInterests());
+    setPapers(getGuestPapers());
+    setLoading(false);
+    return;
+  }
+
+  if (!userId) {
+    setError("Please log in again to access your research information.");
+    setLoading(false);
+    return;
+  }
 
     setLoading(true);
     setError("");
@@ -1799,8 +1987,8 @@ function InterdisciplinaryResearch({ userId, navigate }) {
   }
 
   useEffect(() => {
-    loadData();
-  }, [userId]);
+  loadData();
+}, [userId, isGuest]);
 
   const studentText = [
     profile?.degree,
@@ -2230,22 +2418,46 @@ function PlaceholderPage({ activePage, navigate }) {
    MAIN FEATURE PAGE ROUTER
 ------------------------------------------------------- */ ("professors");
 
-export default function FeaturePage({ activePage, navigate, userId }) {
+export default function FeaturePage({ activePage, navigate, userId, isGuest }) {
   if (activePage === "interests") {
-    return <ResearchInterests userId={userId} navigate={navigate} />;
+    return (
+  <ResearchInterests
+    userId={userId}
+    navigate={navigate}
+    isGuest={isGuest}
+  />
+);
   }
 
   if (activePage === "papers") {
-    return <ResearchExplorer userId={userId} navigate={navigate} />;
+    return (
+  <ResearchExplorer
+    userId={userId}
+    navigate={navigate}
+    isGuest={isGuest}
+  />
+);
   }
 
   if (activePage === "discovery") {
-    return <ResearchDiscovery userId={userId} navigate={navigate} />;
-  }
+  return (
+    <ResearchDiscovery
+      userId={userId}
+      navigate={navigate}
+      isGuest={isGuest}
+    />
+  );
+}
 
-  if (activePage === "interdisciplinary") {
-    return <InterdisciplinaryResearch userId={userId} navigate={navigate} />;
-  }
+if (activePage === "interdisciplinary") {
+  return (
+    <InterdisciplinaryResearch
+      userId={userId}
+      navigate={navigate}
+      isGuest={isGuest}
+    />
+  );
+}
   if (activePage === "saved-researchers") {
     return <SavedResearchers userId={userId} navigate={navigate} />;
   }
