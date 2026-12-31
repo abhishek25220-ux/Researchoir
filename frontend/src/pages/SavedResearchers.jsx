@@ -8,8 +8,12 @@ import {
   GraduationCap
 } from "lucide-react";
 import { supabase } from "../supabase";
+import {
+  getGuestSavedResearchers,
+  saveGuestSavedResearchers,
+} from "../data/guestDemoData";
 
-export default function SavedResearchers({ userId, navigate }) {
+export default function SavedResearchers({ userId, navigate, isGuest = false }) {
   const [researchers, setResearchers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -17,34 +21,39 @@ export default function SavedResearchers({ userId, navigate }) {
   const [deletingId, setDeletingId] = useState(null);
 
   async function loadResearchers() {
-    if (!userId) {
-      setError("Your session could not be identified. Please log in again.");
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
+  if (isGuest) {
+    setResearchers(getGuestSavedResearchers());
     setError("");
-
-    const { data, error: fetchError } = await supabase
-      .from("saved_researchers")
-      .select("id, openalex_id, full_name, primary_institution, created_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
-
-    if (fetchError) {
-      setError(fetchError.message);
-    } else {
-      setResearchers(data || []);
-    }
-
     setLoading(false);
+    return;
   }
 
-  useEffect(() => {
-    loadResearchers();
-  }, [userId]);
+  if (!userId) {
+    setError("Your session could not be identified. Please log in again.");
+    setLoading(false);
+    return;
+  }
 
+  setLoading(true);
+  setError("");
+
+  const { data, error: fetchError } = await supabase
+    .from("saved_researchers")
+    .select("id, openalex_id, full_name, primary_institution, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (fetchError) {
+    setError(fetchError.message);
+  } else {
+    setResearchers(data || []);
+  }
+
+  setLoading(false);
+}
+ useEffect(() => {
+  loadResearchers();
+}, [userId, isGuest]);
   async function removeResearcher(id) {
     if (!window.confirm("Remove this researcher from your saved list?")) {
       return;
@@ -53,6 +62,17 @@ export default function SavedResearchers({ userId, navigate }) {
     setDeletingId(id);
     setError("");
     setSuccess("");
+    if (isGuest) {
+  const updatedResearchers = researchers.filter(
+    (researcher) => researcher.id !== id
+  );
+
+  saveGuestSavedResearchers(updatedResearchers);
+  setResearchers(updatedResearchers);
+  setSuccess("Demo researcher removed from your saved list.");
+  setDeletingId(null);
+  return;
+}
 
     const { error: deleteError } = await supabase
       .from("saved_researchers")

@@ -7,7 +7,7 @@ export const guestProfile = {
   university: "Demo University",
   degree: "B.Tech",
   department: "Mechanical Engineering",
-  academic_year: "First Year",
+  academic_year: "1st Year",
   bio: "Interested in sustainable technology, drones, artificial intelligence and interdisciplinary research.",
 };
 

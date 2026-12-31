@@ -2459,7 +2459,11 @@ if (activePage === "interdisciplinary") {
   );
 }
   if (activePage === "saved-researchers") {
-    return <SavedResearchers userId={userId} navigate={navigate} />;
+    <SavedResearchers
+  userId={userId}
+  navigate={navigate}
+  isGuest={isGuest}
+/>
   }
   if (activePage === "professors") {
     return <ProfessorDiscovery userId={userId} navigate={navigate} />;

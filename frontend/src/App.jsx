@@ -1,6 +1,4 @@
-
 import { useEffect, useState } from "react";
-import Sidebar from "./components/Sidebar";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import FeaturePage from "./pages/FeaturePage";
@@ -28,8 +26,6 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authView, setAuthView] = useState("login");
-
-  // Additional guest mode state. Existing authentication is retained.
   const [isGuest, setIsGuest] = useState(false);
 
   const [activePage, setActivePage] = useState("home");
@@ -59,6 +55,7 @@ export default function App() {
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (mounted) {
         setSession(newSession);
+
         if (newSession) {
           setIsGuest(false);
         }
@@ -120,7 +117,6 @@ export default function App() {
   }, [session?.user?.id]);
 
   async function handleLogout() {
-    // Guest logout does not sign out a real Supabase account.
     if (isGuest) {
       setIsGuest(false);
       setActivePage("home");
@@ -140,7 +136,6 @@ export default function App() {
     }
   }
 
-  // Additional entry point for judges and visitors.
   function handleGuestLogin() {
     setIsGuest(true);
     setActivePage("home");
@@ -167,8 +162,6 @@ export default function App() {
     );
   }
 
-  // Existing login and signup screens remain in place.
-  // Guest mode is an additional way to enter the application.
   if (!session && !isGuest) {
     return authView === "signup" ? (
       <Signup onSwitch={() => setAuthView("login")} />
@@ -182,19 +175,15 @@ export default function App() {
 
   return (
     <div className="app-layout">
-      <Sidebar
-        activePage={activePage}
-        navigate={navigate}
-        mobileOpen={mobileOpen}
-        closeMobile={() => setMobileOpen(false)}
-      />
-
       <div className="main-layout">
         <Navbar
           title={currentModule.title}
+          activePage={activePage}
+          navigate={navigate}
           search={search}
           setSearch={setSearch}
-          onMenu={() => setMobileOpen(!mobileOpen)}
+          onMenu={() => setMobileOpen((previous) => !previous)}
+          mobileOpen={mobileOpen}
           onLogout={handleLogout}
           userEmail={isGuest ? "Guest Mode" : session?.user?.email}
         />
@@ -202,19 +191,11 @@ export default function App() {
         <main className="page-content">
           {activePage === "home" ? (
             <Home navigate={navigate} />
-          ) : activePage === "profile" && isGuest ? (
-            <div className="guest-notice">
-              <h2>Student Profile</h2>
-              <p>
-                You are exploring Researchoir as a guest. Sign in or create
-                an account to create and save your personal student profile.
-              </p>
-            </div>
           ) : activePage === "profile" ? (
             <StudentProfile
-  userId={session?.user?.id || null}
-  isGuest={isGuest}
-/>
+              userId={session?.user?.id || null}
+              isGuest={isGuest}
+            />
           ) : (
             <FeaturePage
               activePage={activePage}

@@ -93,11 +93,34 @@ const features = [
   }
 ];
 
+const domains = [
+  {
+    name: "Artificial Intelligence",
+    category: "COMPUTING",
+    image: "/images/domain-ai.png"
+  },
+  {
+    name: "Sustainable Technology",
+    category: "SUSTAINABILITY",
+    image: "/images/domain-sustainability.png"
+  },
+  {
+    name: "Robotics & Automation",
+    category: "ENGINEERING",
+    image: "/images/domain-robotics.png"
+  },
+  {
+    name: "Computational Science",
+    category: "INTERDISCIPLINARY",
+    image: "/images/domain-computational.png"
+  }
+];
+
 export default function Home({ navigate }) {
   return (
     <div className="dashboard">
 
-      {/* WELCOME */}
+      {/* HERO */}
 
       <section className="welcome-banner">
         <div className="welcome-content">
@@ -107,14 +130,14 @@ export default function Home({ navigate }) {
           </div>
 
           <h1>
-            Welcome to your
+            From curiosity
             <br />
-            <span>research universe.</span>
+            <span>to contribution.</span>
           </h1>
 
           <p>
-            From discovering what interests you to connecting with
-            the right researchers, everything starts here.
+            Discover research directions, explore academic knowledge
+            and connect with researchers who can help shape your future.
           </p>
 
           <button
@@ -128,17 +151,13 @@ export default function Home({ navigate }) {
 
         <div className="welcome-art">
           <img
-  src="/images/hero-research.png"
-  alt="Student exploring academic research"
-  className="welcome-illustration"
-/>
+            src="/images/hero-research.png"
+            alt="Student exploring academic research"
+            className="welcome-illustration"
+          />
           <div className="welcome-orbit orbit-a" />
           <div className="welcome-orbit orbit-b" />
           <div className="welcome-orbit orbit-c" />
-
-          <div className="welcome-center">
-            <Microscope size={43} />
-          </div>
 
           <div className="floating-icon float-one">
             <BrainCircuit size={23} />
@@ -152,7 +171,7 @@ export default function Home({ navigate }) {
         </div>
       </section>
 
-      {/* STATISTICS */}
+      {/* OVERVIEW */}
 
       <section className="stats-grid">
         <div className="stat-card">
@@ -192,17 +211,15 @@ export default function Home({ navigate }) {
         </div>
       </section>
 
-      {/* FEATURE SECTION */}
+      {/* RESEARCH WORKSPACE */}
 
       <section className="dashboard-section">
-
         <div className="section-title-row">
           <div>
             <span className="section-eyebrow">YOUR WORKSPACE</span>
             <h2>Explore Researchoir</h2>
             <p>Everything you need to navigate your research journey.</p>
           </div>
-
           <span className="module-count">08 MODULES</span>
         </div>
 
@@ -224,13 +241,11 @@ export default function Home({ navigate }) {
                 </div>
 
                 <span className="module-tag">{feature.tag}</span>
-
                 <h3>{feature.title}</h3>
-
                 <p>{feature.description}</p>
 
                 <div className="module-bottom">
-                  <span>Open module</span>
+                  <span>Explore module</span>
                   <ArrowRight size={17} />
                 </div>
               </button>
@@ -239,61 +254,64 @@ export default function Home({ navigate }) {
         </div>
       </section>
 
-      {/* RESEARCH DIRECTIONS */}
+      {/* RESEARCH DOMAINS */}
 
-      <section className="dashboard-section">
-
-        <div className="section-title-row">
-          <div>
+      <section className="dashboard-section research-domains-section">
+        <div className="domains-intro">
+          <div className="domains-intro-copy">
             <span className="section-eyebrow">DISCOVER POSSIBILITIES</span>
             <h2>Explore research domains</h2>
-            <p>Start exploring fields you may want to investigate.</p>
-          </div>
-          <img
-  src="/images/bulb.webp"
-  alt="Lightbulb representing research ideas"
-  className="direction-illustration"
-/>
-<img
-  src="/images/plates(1).webp"
-  alt="Academic research resources"
-  className="resources-illustration"
-/>
+            <p>
+              Great research begins with a question. Explore different
+              fields and find the ideas that inspire you.
+            </p>
 
-          <button
-            className="text-action"
-            onClick={() => navigate("discovery")}
-          >
-            Explore all <ArrowRight size={15} />
-          </button>
+            <button
+              className="text-action"
+              onClick={() => navigate("discovery")}
+            >
+              Explore all domains <ArrowRight size={16} />
+            </button>
+          </div>
+
+          <div className="domains-visuals">
+            <div className="domain-visual bulb-visual">
+              <img
+                src="/images/bulb.webp"
+                alt="Lightbulb representing research ideas"
+              />
+              <span>IDEAS BEGIN HERE</span>
+            </div>
+
+            <div className="domain-visual books-visual">
+              <img
+                src="/images/plates(1).webp"
+                alt="Academic books and research instruments"
+              />
+              <span>KNOWLEDGE BUILDS THE FUTURE</span>
+            </div>
+          </div>
         </div>
 
         <div className="domain-grid">
-          {[
-            { name: "Artificial Intelligence", category: "COMPUTING", icon: BrainCircuit , image: "/images/domain-ai.png" },
-            { name: "Sustainable Technology", category: "SUSTAINABILITY", icon: TrendingUp , image: "/images/domain-sustainability.png" },
-            { name: "Robotics & Automation", category: "ENGINEERING", icon: Network , image: "/images/domain-robotics.png" },
-            { name: "Computational Science", category: "INTERDISCIPLINARY", icon: Microscope , image: "/images/domain-computational.png" }
-          ].map((domain) => {
-            const Icon = domain.icon;
-            return (
-              <button
-                className="domain-card"
-                key={domain.name}
-                onClick={() => navigate("discovery")}
-              >
-                <img
-  src={domain.image}
-  alt={domain.name}
-  className="domain-card-image"
-/>
-                <span>{domain.category}</span>
-                <strong>{domain.name}</strong>
-                <ArrowRight size={16} className="domain-arrow" />
-              </button>
-            );
-          })}
+          {domains.map((domain) => (
+            <button
+              className="domain-card"
+              key={domain.name}
+              onClick={() => navigate("discovery")}
+            >
+              <img
+                src={domain.image}
+                alt={domain.name}
+                className="domain-card-image"
+              />
+              <span>{domain.category}</span>
+              <strong>{domain.name}</strong>
+              <ArrowRight size={16} className="domain-arrow" />
+            </button>
+          ))}
         </div>
+
         <p className="demo-note">
           <Sparkles size={13} />
           Example research domains. Personalized recommendations will
@@ -301,38 +319,35 @@ export default function Home({ navigate }) {
         </p>
       </section>
 
-      {/* BOTTOM SECTION */}
+      {/* ACTIVITY AND QUICK ACTIONS */}
 
       <section className="bottom-grid">
-
         <div className="activity-panel">
           <div className="panel-heading">
             <div>
               <span className="section-eyebrow">YOUR WORKSPACE</span>
               <h3>Recent activity</h3>
-              
             </div>
-            
-            <img
-  src="/images/notebook.webp"
-  alt="Research notebook"
-  className="recent-activity-image"
-/>
-
             <Clock3 size={20} />
           </div>
 
           <div className="empty-activity">
-            <div className="empty-icon"><Clock3 size={25} /></div>
             <img
-  src="/images/campus.webp"
-  alt="University research campus"
-  className="campus-illustration"
-/>
+              src="/images/notebook.webp"
+              alt="Research notebook"
+              className="recent-activity-image"
+            />
             <strong>Your research journey is waiting.</strong>
-            <p>Activities will appear here as you explore topics, papers and professors.</p>
+            <p>
+              Activities will appear here as you explore topics,
+              papers and professors.
+            </p>
+            <img
+              src="/images/campus.webp"
+              alt="University research campus"
+              className="campus-illustration"
+            />
           </div>
-          
         </div>
 
         <div className="quick-panel">
@@ -362,7 +377,6 @@ export default function Home({ navigate }) {
             <ArrowRight size={16} />
           </button>
         </div>
-
       </section>
 
     </div>
