@@ -452,3 +452,63 @@ async def search_researchers(
             status_code=500,
             detail="An unexpected error occurred during researcher search.",
         )
+
+
+# --------------------------------------------------
+# RESEARCH PAPER SEARCH (ADDITIVE)
+# --------------------------------------------------
+
+def reconstruct_abstract(inverted_index: dict | None) -> str:
+    if not isinstance(inverted_index, dict):
+        return ""
+    words = []
+    for word, positions in inverted_index.items():
+        if isinstance(positions, list):
+            for position in positions:
+                if isinstance(position, int) and position >= 0:
+                    words.append((position, word))
+    return " ".join(word for _, word in sorted(words))
+
+
+@app.get("/api/papers/search")
+async def search_papers(
+    q: str = Query(..., min_length=2, description="Research topic or paper title"),
+    limit: int = Query(10, ge=1, le=20),
+):
+    """Search OpenAlex works and return publication metadata for paper exploration."""
+    params = {
+        "search": q,
+        "per_page": limit,
+        "select": "id,doi,display_name,publication_year,authorships,primary_location,abstract_inverted_index,topics",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT, follow_redirects=True) as client:
+            data = await openalex_get(client, "works", params)
+        results = []
+        for work in data.get("results", []):
+            authors = []
+            for authorship in work.get("authorships") or []:
+                author = (authorship or {}).get("author") or {}
+                if author.get("display_name"):
+                    authors.append(author["display_name"])
+            location = work.get("primary_location") or {}
+            source = location.get("source") or {}
+            topics = [t.get("display_name") for t in (work.get("topics") or []) if t.get("display_name")]
+            results.append({
+                "id": work.get("id"),
+                "title": get_publication_title(work),
+                "year": work.get("publication_year"),
+                "authors": authors,
+                "venue": source.get("display_name"),
+                "abstract": reconstruct_abstract(work.get("abstract_inverted_index")),
+                "keywords": topics[:8],
+                "url": work.get("doi") or work.get("id"),
+                "source": "OpenAlex",
+            })
+        return {"query": q, "count": len(results), "results": results, "source": "OpenAlex"}
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="OpenAlex paper search timed out. Please try again.")
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(status_code=502, detail=f"OpenAlex returned HTTP {exc.response.status_code}.")
+    except httpx.RequestError:
+        raise HTTPException(status_code=502, detail="Could not connect to OpenAlex.")

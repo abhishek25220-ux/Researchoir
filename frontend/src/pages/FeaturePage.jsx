@@ -27,6 +27,7 @@ import {
 import { supabase } from "../supabase";
 import ProfessorDiscovery from "./ProfessorDiscovery";
 import SavedResearchers from "./SavedResearchers";
+import { PaperInsights, OutreachCopilot, ApplicationTracker } from "./ResearchAddons";
 import {
   getGuestProfile,
   getGuestInterests,
@@ -2431,12 +2432,11 @@ export default function FeaturePage({ activePage, navigate, userId, isGuest }) {
 
   if (activePage === "papers") {
     return (
-  <ResearchExplorer
-    userId={userId}
-    navigate={navigate}
-    isGuest={isGuest}
-  />
-);
+      <>
+        <ResearchExplorer userId={userId} navigate={navigate} isGuest={isGuest} />
+        <PaperInsights />
+      </>
+    );
   }
 
   if (activePage === "discovery") {
@@ -2459,14 +2459,16 @@ if (activePage === "interdisciplinary") {
   );
 }
   if (activePage === "saved-researchers") {
-    <SavedResearchers
-  userId={userId}
-  navigate={navigate}
-  isGuest={isGuest}
-/>
+    return <SavedResearchers userId={userId} navigate={navigate} isGuest={isGuest} />;
   }
   if (activePage === "professors") {
-    return <ProfessorDiscovery userId={userId} navigate={navigate} />;
+    return <ProfessorDiscovery userId={userId} navigate={navigate} isGuest={isGuest} />;
+  }
+  if (activePage === "outreach") {
+    return <><PlaceholderPage activePage={activePage} navigate={navigate} /><OutreachCopilot isGuest={isGuest} /></>;
+  }
+  if (activePage === "tracker") {
+    return <><PlaceholderPage activePage={activePage} navigate={navigate} /><ApplicationTracker /></>;
   }
 
   return <PlaceholderPage activePage={activePage} navigate={navigate} />;
